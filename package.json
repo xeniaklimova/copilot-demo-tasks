@@ -1,0 +1,12 @@
+{
+  "name": "copilot-demo-tasks",
+  "version": "1.0.0",
+  "description": "A tiny to-do app for live GitHub Copilot demos. No dependencies.",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "quality": "node .github/skills/quality-check/check-rules.js && node --test"
+  },
+  "license": "MIT"
+}

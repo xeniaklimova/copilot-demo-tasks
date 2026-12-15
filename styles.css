@@ -1,0 +1,76 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 64px 16px;
+  background: #f4f5f7;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 20px;
+  color: #1f2328;
+}
+
+.card {
+  width: 100%;
+  max-width: 560px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+h1 { margin: 0 0 4px; font-size: 32px; }
+
+.count { margin: 0 0 24px; color: #656d76; }
+
+form { display: flex; gap: 8px; }
+
+#task-input {
+  flex: 1;
+  padding: 12px 14px;
+  font-size: 20px;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+}
+
+button[type="submit"] {
+  padding: 12px 20px;
+  font-size: 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #1f883d;
+  color: #fff;
+  cursor: pointer;
+}
+
+.error { min-height: 1.4em; margin: 8px 0 16px; color: #cf222e; font-size: 18px; }
+
+ul { list-style: none; margin: 0; padding: 0; }
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid #eaeef2;
+  min-height: 52px;
+}
+
+.task input[type="checkbox"] { width: 22px; height: 22px; }
+
+.task .title { flex: 1; }
+
+.task.done .title { text-decoration: line-through; color: #8c959f; }
+
+.delete {
+  border: 0;
+  background: none;
+  font-size: 24px;
+  color: #8c959f;
+  cursor: pointer;
+}
+
+.delete:hover { color: #cf222e; }

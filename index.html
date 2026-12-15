@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Tasks</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Team Tasks</h1>
+    <p id="open-count" class="count"></p>
+
+    <form id="task-form" autocomplete="off">
+      <input id="task-input" type="text" placeholder="What needs doing?" aria-label="New task">
+      <button type="submit">Add</button>
+    </form>
+    <p id="error" class="error" role="alert"></p>
+
+    <ul id="task-list"></ul>
+  </main>
+
+  <script src="tasks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
