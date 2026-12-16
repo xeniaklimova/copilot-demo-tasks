@@ -27,7 +27,7 @@
 - Disposable demo repo with clean `main` (`npm run quality` green, branch rule requiring **Quality checks and tests**).
 - Node.js 24+ installed; `npm start` running on `http://localhost:8080` from a feature branch/worktree (not `main`).
 - Two enhancement issues ready (**Dark mode**, **Optional due dates**) + backup completed sessions/PRs in case of slow latency.
-- Playwright MCP server warmed up (`accessibility-reviewer` verified once during rehearsal).
+- Browser checks ready: `accessibility-reviewer` uses VS Code's built-in browser tools (no Playwright MCP warm-up or external Chromium download needed), and `npm run quality` runs fast static accessibility checks.
 - Ports reserved for local worktree previews: `:8080` (main inline-editing branch), `:8081` (Dark mode), `:8082` (Due dates).
   - Worktrees isolate files and `data/tasks.sqlite`, **not ports**. Start extra previews with `$env:PORT = '8081'; npm start`.
 - Open in VS Code: `src/shared/tasks.js`, `.github/`, Copilot Chat, and a terminal. Zoom UI and enable Do Not Disturb.

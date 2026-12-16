@@ -91,6 +91,30 @@ record(
   record('Every exported function has a test', untested.map((n) => `${taskFile}: ${n}()`));
 }
 
+// 6. Fast static accessibility & safety checks (no browser required).
+record('No innerHTML in client UI', findLines(['src/client/app.js'], /\.innerHTML\b/));
+
+{
+  const html = read('src/client/index.html');
+  const problems = [];
+  if (!/<html\b[^>]*\blang="en"/i.test(html)) problems.push('src/client/index.html: missing <html lang="en">');
+  if (!/<[^>]*\bid="error"[^>]*\brole="alert"|<[^>]*\brole="alert"[^>]*\bid="error"/i.test(html)) {
+    problems.push('src/client/index.html: #error must have role="alert"');
+  }
+  if (!/<[^>]*\bid="open-count"[^>]*\baria-live="polite"|<[^>]*\baria-live="polite"[^>]*\bid="open-count"/i.test(html)) {
+    problems.push('src/client/index.html: #open-count must have aria-live="polite"');
+  }
+  record('HTML accessibility landmarks and live regions', problems);
+}
+
+{
+  const css = read('src/client/styles.css');
+  record(
+    'styles.css defines :focus-visible styles',
+    /:focus-visible\b/.test(css) ? [] : ['src/client/styles.css: missing :focus-visible rule']
+  );
+}
+
 // Report.
 let failed = 0;
 for (const { name, problems } of results) {
