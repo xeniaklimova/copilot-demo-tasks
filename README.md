@@ -6,7 +6,7 @@ A small to-do app for live GitHub Copilot demos. Plain HTML, CSS and JavaScript,
 Choose a labeled pill to immediately rate a task's value: **Very low** (blue), **Low** (green), **Medium** (pink), **High** (orange), or **Very high** (red). Each pill uses exactly the same color as its corresponding row background. The selected pill has a white border and bold label; select it again to clear the rating. Tab to a pill and use Enter or Space to select it. Ratings do not reorder tasks and are separate from future prioritization. Tasks, completion and ratings persist across page reloads and server restarts.
 
 ## Demo flow
-Allow 35-40 minutes: start in VS Code with its main views, modes, permissions and models; explain the `.github` instructions, agents and skills; then build Clear completed. Delegate dark mode and due dates to two isolated sessions in the Copilot app, remediate accessibility in VS Code while they work, and finish by reviewing changes, pull requests and CI. The [presenter script](./DEMO-SCRIPT.md) includes a shorter route and rehearsal fallbacks.
+Allow 35-40 minutes: start in VS Code with its main views, modes, permissions and models; explain the `.github` instructions, agents and skills; then build inline task title editing. Delegate dark mode and due dates to two isolated sessions in the Copilot app, remediate accessibility in VS Code while they work, and finish by reviewing changes, pull requests and CI. The [presenter script](./DEMO-SCRIPT.md) includes a shorter route and rehearsal fallbacks; for a concise VS Code–only route (~22–25 min using the Agents window), see [DEMO-SCRIPT-V2.md](./DEMO-SCRIPT-V2.md).
 
 ## Run it
 - **Requires:** Node.js 24 or newer, which includes `node:sqlite`. No package installation is needed.
@@ -104,7 +104,7 @@ The server maps explicit public URLs to these source files; it does not expose t
 | `.vscode/mcp.json` | Playwright configuration for editor-managed Local harness compatibility; verify which configuration your client uses |
 
 ## Try the skills
-- `/verify-change Verify Clear completed against its acceptance criteria. The preview is at http://localhost:8080.` Reports what passed, failed or was not verified; it does not fix or publish changes.
+- `/verify-change Verify inline task title editing against its acceptance criteria. The preview is at http://localhost:8080.` Reports what passed, failed or was not verified; it does not fix or publish changes.
 - `/prepare-pr Prepare a PR for this feature; don't commit or push.` Prepares a local review handoff using the PR template and verification evidence.
 - `/prepare-pr Open a PR for this feature; don't merge.` Authorizes the normal commit, feature-branch push and PR creation, subject to tool approvals and successful validation.
 

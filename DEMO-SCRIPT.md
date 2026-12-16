@@ -7,7 +7,7 @@
 **The story:** "First we work alongside Copilot in VS Code and teach it our team's rules. Then we delegate two features to parallel sessions in the Copilot app, improve accessibility while they work, and review the results through pull requests."
 
 **The three changes:**
-- **VS Code:** Clear completed, a small feature we can understand, test and review together.
+- **VS Code:** Inline task title editing, a small full-stack feature we can understand, test and review together.
 - **Copilot app, session A:** Dark mode with a remembered preference.
 - **Copilot app, session B:** Optional due dates with an accessible overdue indicator.
 
@@ -74,7 +74,7 @@ Don't try to explain every available setting or command. Show the controls in yo
 ### Optional extras to prepare, not build live
 - A saved preview canvas, if you want to show a canvas. A browser preview is sufficient for the main route.
 - A rehearsal PR with Agent Merge already demonstrated. Check the options and availability in your installed app.
-- The empty-title bug report in `demo/issue-1.md`, if you prefer a bug fix instead of Clear completed.
+- The empty-title bug report in `demo/issue-1.md`, if you prefer a bug fix instead of inline task title editing.
 
 ### Immediately before presenting
 - Run the app and confirm the starting page. Warm the browser tools.
@@ -221,19 +221,18 @@ Close with:
 
 ---
 
-## Part 4: Build Clear completed in VS Code (7 min)
+## Part 4: Build inline task title editing in VS Code (7 min)
 
 Use the prepared feature branch. Select the normal implementation agent, not the read-only reviewer.
 
 ### Request a scoped feature (1 min)
 ```
-Add a "Clear completed" button below the task list.
-Show it only when at least one task is completed.
-It must remove completed tasks and keep open tasks in their current order.
-Keep task logic in src/shared/tasks.js and don't mutate the input list.
-Persist the removals through the API and SQLite; reloading must not restore them.
-Add focused tests for mixed, empty, all-open and all-completed lists.
-Follow our accessibility instructions. Don't add dependencies.
+Add inline editing for task titles.
+Each task row should have an "Edit" button that turns the title into an editable input with Save and Cancel actions (Enter saves, Escape cancels).
+Keep task logic in src/shared/tasks.js (reject empty or whitespace-only edited titles with a friendly error message, without changing createTask) and don't mutate the input list.
+Persist title changes through PATCH /api/tasks/:id and SQLite while keeping the task's completion status, value rating and position unchanged; reloading must keep the updated title.
+Add focused tests for valid edits, empty or whitespace titles, missing tasks, immutability, and API/SQLite persistence.
+Follow our accessibility instructions, including accessible control labels and focus management when entering, saving or canceling edit mode. Don't add dependencies.
 Run our quality checks.
 Don't commit, push or open a PR yet.
 ```
@@ -246,14 +245,14 @@ If it plans first, approve the approach after checking scope. If it asks a relev
 While it works, show real tool calls and approve only understood actions. When it finishes:
 - Open Source Control and inspect the relevant diff across `src/shared/`, `src/server/`, `src/client/`, and `tests/`.
 - Find the pure task helper, API/SQLite persistence, UI wiring and focused tests.
-- Check it did not remove open tasks or introduce a package.
+- Check it preserves completion, value ratings and task order, leaves `createTask` intact, and did not introduce a package.
 - Show instruction references or customization/tool details if your build exposes them. These show supplied context, not proof every rule was obeyed.
 - **Restart the VS Code worktree's `npm start` server** if `src/server/server.js` or `src/server/database.js` changed. Node caches loaded backend modules, so reloading the browser alone will still hit the old API.
 
 ### Demonstrate verification as a skill (2 min)
 Select `/verify-change` from the slash picker and send:
 ```
-Verify Clear completed against the acceptance criteria above.
+Verify inline task title editing against the acceptance criteria above.
 The running app is at http://localhost:8080; confirm it is this worktree.
 Use our tests and browser checklist. Report evidence and anything not verified.
 Don't fix or publish changes.
@@ -267,7 +266,7 @@ Show expected versus observed browser behavior and at least one command's actual
 ### Demonstrate a custom reviewer (1 min)
 Actually select **code-reviewer** in the agent picker:
 ```
-Review the Clear completed changes against our repository instructions.
+Review the inline task title editing changes against our repository instructions.
 Focus on behavior, immutability and missing test cases. Don't edit files.
 ```
 
@@ -275,9 +274,9 @@ Show its verdict and evidence. Switch back to the implementation agent to fix an
 
 ### Try the feature yourself (1 min)
 In the running app, briefly confirm the behavior the skill checked:
-1. Complete one of the sample tasks; show the button appear.
-2. Clear completed; show that open tasks remain and the counter is correct.
-3. Show that the button disappears.
+1. Click **Edit** on a rated task, change its title and press Enter; show the rating and position stay intact.
+2. Reload the page to confirm the updated title persisted in SQLite.
+3. Open **Edit** again, type a change and press Escape to confirm canceling restores the previous title.
 
 If an accessibility review already ran automatically, acknowledge it and keep its evidence for Part 6. Otherwise do not call the UI finished yet.
 
@@ -335,20 +334,21 @@ No separate test-writer session: each feature owns its tests.
 
 ## Part 6: Accessibility remediation while the sessions work (VS Code, 4 min)
 
-Return to the VS Code Clear completed branch. Confirm the workspace and preview are still the right ones (and that the server was restarted after Part 4's backend edits; browser checks run against that worktree's live SQLite database).
+Return to the VS Code inline task title editing branch. Confirm the workspace and preview are still the right ones (and that the server was restarted after Part 4's backend edits; browser checks run against that worktree's live SQLite database).
 
 Actually select **accessibility-reviewer** and ask:
 ```
-Review this branch's UI, including Clear completed, against our accessibility
+Review this branch's UI, including inline task title editing, against our accessibility
 guardrails. Use the running app at http://localhost:8080.
-Test with the keyboard, check accessible control names and focus after clearing.
+Test with the keyboard, check accessible control names, Enter/Escape handling
+and focus when entering, saving or canceling edit mode.
 Separate verified findings from checks you couldn't perform. Report first;
 don't change files yet.
 ```
 
 > "The feature can pass unit tests and still be difficult to use. This specialist combines our policy, code inspection and browser evidence."
 
-Show one or two real findings, not an entire compliance lecture. The value-rating baseline already improves task control names, finished-text contrast, focus restoration and counter announcements. Check the new feature for real gaps, including focus after clearing and interaction with rated rows; never promise a particular finding.
+Show one or two real findings, not an entire compliance lecture. The value-rating baseline already improves task control names, finished-text contrast, focus restoration and counter announcements. Check the new feature for real gaps, including edit-input labels, focus after saving or canceling, and interaction with rated rows; never promise a particular finding.
 
 Ask the same agent:
 ```
@@ -358,7 +358,7 @@ rerun our quality checks and repeat the affected keyboard/browser checks.
 Don't commit or push yet.
 ```
 
-Show the before/after for one finding: for example, a control's accessible name or where focus goes after removing completed tasks.
+Show the before/after for one finding: for example, an edit control's accessible name or where focus returns after saving or canceling an edit.
 
 > "This is targeted remediation, not a certificate of WCAG compliance. Browser snapshots help inspect semantics; they are not a substitute for testing with assistive technology."
 
@@ -409,7 +409,7 @@ Use the same skill for due dates if time permits; otherwise show a prepared seco
 
 Mention the VS Code branch also needs its normal PR workflow. To show the boundary without publishing it, ask:
 ```
-/prepare-pr Prepare a PR for Clear completed and the accessibility fixes.
+/prepare-pr Prepare a PR for inline task title editing and the accessibility fixes.
 Don't commit, push or create a remote PR.
 ```
 Only run this extra step if time permits; otherwise describe the local-draft option.
@@ -447,7 +447,7 @@ If the slot is strictly 30 minutes, use completed app-session backups for the en
 - **Canvas:** show a saved canvas as another shared work surface. `/create-canvas` builds a customization; it is not simply an Open Preview command. Live preview and element-selection capabilities must be implemented and rehearsed.
 - **More models or effort levels:** compare a real task only when it serves a learning goal.
 - **Test-writer or feature-planner:** show their configuration without adding more live sessions.
-- **Empty-title bug:** replace Clear completed with the issue in `demo/issue-1.md`; don't add it to the core route.
+- **Empty-title bug:** replace inline task title editing with the issue in `demo/issue-1.md`; don't add it to the core route.
 - **Issue creation from chat:** optional if GitHub tools and permissions are rehearsed.
 
 ## Fallbacks

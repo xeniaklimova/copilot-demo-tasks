@@ -41,6 +41,6 @@ Then report:
 - **Limitations:** missing tools, skipped checks, unrelated baseline failures and remaining risks.
 - **Next step:** the smallest action needed; ask before making fixes.
 
-For example, for Clear completed, check that mixed tasks leave open tasks in order, the button disappears when no completed tasks remain, the counter is correct, and keyboard focus remains usable. A passing Node test does not establish those browser behaviors.
+For example, for inline task title editing, check that saving updates the title and persists across reload without changing ratings or order, canceling with Escape restores the original title, empty titles show an error, and keyboard focus returns to a usable control. A passing Node test does not establish those browser behaviors.
 
 Don't commit, push, create a PR, or change merge settings as part of verification.

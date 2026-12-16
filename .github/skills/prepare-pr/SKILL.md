@@ -34,7 +34,7 @@ Turn a change into a reviewable handoff. Preparing, publishing and merging are s
 - Fill in what changed, why and reproducible testing steps. Add exact validation commands with their actual results, plus browser evidence and limitations.
 - Mark checklist items only when supported by evidence. For documentation-only changes, leave the tests item unchecked and explain why it is not applicable.
 - Link the real issue; use `Closes #<number>` only when merging will fully resolve it.
-- Use a title matching `<type>: <what changed>`, under 72 characters, such as `feat: add clear completed action`.
+- Use a title matching `<type>: <what changed>`, under 72 characters, such as `feat: add inline task title editing`.
 - Show the proposed title/body and summarize readiness or remaining blockers.
 
 ## 5. Publish only when requested
@@ -47,5 +47,5 @@ Turn a change into a reviewable handoff. Preparing, publishing and merging are s
 - Leave merging and any automation disabled unless separately requested.
 
 Example requests:
-- "Prepare a PR for Clear completed; don't commit or push." Stop with a local draft and verification evidence.
+- "Prepare a PR for inline task title editing; don't commit or push." Stop with a local draft and verification evidence.
 - "Open a PR for dark mode that closes issue #12; don't merge." Verify, commit the scoped changes, push the feature branch and create the PR.
