@@ -12,4 +12,3 @@
 ## Checklist
 - [ ] Tests added or updated
 - [ ] `npm run quality` passes
-- [ ] `CHANGELOG.md` updated under `[Unreleased]`

@@ -1,52 +1,25 @@
 #!/usr/bin/env node
-/*
- * A tiny local web server for Team Tasks, with no dependencies.
- * Run with `npm start`, then open http://localhost:8080
- * Used for the browser preview and for testing with the Playwright MCP server.
- */
-const http = require('node:http');
-const fs = require('node:fs');
 const path = require('node:path');
 
-const root = path.resolve(__dirname, '..');
-const port = Number(process.env.PORT) || 8080;
-
-const types = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.ico': 'image/x-icon',
-};
-
-/**
- * Serve one request from the repository folder.
- * @param {http.IncomingMessage} req
- * @param {http.ServerResponse} res
- * @returns {void}
- */
-function handle(req, res) {
-  const urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-  const file = path.resolve(root, '.' + (urlPath === '/' ? '/index.html' : urlPath));
-
-  // Never serve anything outside the repository folder.
-  if (!file.startsWith(root + path.sep)) {
-    res.writeHead(403).end('Forbidden');
-    return;
-  }
-
-  fs.readFile(file, (err, data) => {
-    if (err) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
-      return;
-    }
-    const type = types[path.extname(file)] || 'application/octet-stream';
-    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' }).end(data);
-  });
+if (Number(process.versions.node.split('.')[0]) < 24) {
+  throw new Error('Team Tasks needs Node.js 24 or newer for built-in SQLite.');
 }
 
-http.createServer(handle).listen(port, () => {
-  process.stdout.write(`Team Tasks is running at http://localhost:${port}\n`);
+const { createTaskServer } = require('../src/server/server');
+const port = Number(process.env.PORT ?? 8080);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error('Please choose a PORT between 1 and 65535.');
+}
+const databasePath = path.resolve(process.env.TASKS_DB_PATH || path.join(__dirname, '..', 'data', 'tasks.sqlite'));
+const server = createTaskServer({ databasePath });
+
+server.on('error', (error) => {
+  console.error(error);
+  server.close();
+  process.exitCode = 1;
 });
+server.listen(port, '127.0.0.1', () => {
+  process.stdout.write(`Team Tasks is running at http://localhost:${port}\nDatabase: ${databasePath}\n`);
+});
+process.once('SIGINT', () => server.close());
+process.once('SIGTERM', () => server.close());

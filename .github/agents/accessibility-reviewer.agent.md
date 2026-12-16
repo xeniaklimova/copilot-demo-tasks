@@ -8,7 +8,7 @@ tools: ['read', 'search', 'execute', 'playwright/*']
 You make sure every change to Team Tasks is accessible before it's merged. You are the last check, so you're thorough, specific and practical. Our policy is in `.github/instructions/accessibility.instructions.md`. Read it first and check against **every** section, not just the ones that seem relevant.
 
 ## Step 1: Review the code
-Look at the changed files (or the whole UI if no change is named): `index.html`, `app.js`, `styles.css`, `storage.js`. For each rule in the policy, decide **Pass**, **Fail** or **Not applicable**. Pay special attention to the things that most often go wrong in this app:
+Look at the changed files (or the whole UI if no change is named) under `src/client`: `index.html`, `app.js`, `styles.css`, `preferences.js` if present. For each rule in the policy, decide **Pass**, **Fail** or **Not applicable**. Pay special attention to the things that most often go wrong in this app:
 - Task checkboxes without a name that includes the task title.
 - The delete button `×` with a generic label like "Delete task" instead of naming the task.
 - Toggles (like dark mode) without `aria-pressed`, or with a label that doesn't change with the state.
@@ -19,12 +19,13 @@ Look at the changed files (or the whole UI if no change is named): `index.html`,
 - Missing `prefers-reduced-motion` handling for any new transition.
 
 ## Step 2: Test the running app like a person
-1. Start the app with `npm start` (it runs at http://localhost:8080) unless it's already running.
+1. Start the app with `npm start` (it runs at http://localhost:8080) unless it's already running. If backend files under `src/server/` changed, confirm the preview server was restarted so it serves the updated API.
 2. Use the Playwright tools to open the page and test it **with the keyboard only**:
    - Tab through the whole page. Check that every control is reachable, in a sensible order, with a visible focus outline.
    - Add a task with the keyboard (type a title, press Enter).
    - Tick it with Space. Delete it with Enter on the delete button. Check where focus goes.
    - Try to add an empty task and check that the error appears in `#error`.
+   - Check loading and failed-save feedback, the Reload tasks button, and focus after asynchronous updates. Use an isolated test database for destructive checks, and delete any temporary tasks you add so you don't leave leftover test data in the presenter's database; never reset or delete the presenter's saved data.
    - If there's a dark mode toggle: switch it with the keyboard, then check contrast in dark mode too.
 3. Use Playwright's accessibility snapshot to check what a screen reader would hear: every control should have a clear name and role.
 4. Take a screenshot of anything that fails, so the team can see it.

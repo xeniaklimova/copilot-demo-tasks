@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * House-rule checks for Team Tasks. Run from the repository root:
- *   node .github/skills/quality-check/check-rules.js
+ *   node .github/skills/verify-change/check-rules.js
  * Exits with code 1 if any check fails.
  */
 const fs = require('node:fs');
@@ -10,8 +10,12 @@ const path = require('node:path');
 const root = process.cwd();
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-const appFiles = ['tasks.js', 'app.js'].filter((f) => fs.existsSync(path.join(root, f)));
-if (fs.existsSync(path.join(root, 'storage.js'))) appFiles.push('storage.js');
+const taskFile = 'src/shared/tasks.js';
+const appFiles = [taskFile, 'src/client/app.js'];
+const preferencesFile = 'src/client/preferences.js';
+if (fs.existsSync(path.join(root, preferencesFile))) appFiles.push(preferencesFile);
+const serverFiles = ['src/server/server.js', 'src/server/database.js'];
+const sourceFiles = [...appFiles, ...serverFiles];
 
 const testDir = path.join(root, 'tests');
 const testSource = fs.existsSync(testDir)
@@ -54,37 +58,37 @@ function findLines(files, pattern) {
 record('No alert(), confirm() or prompt()', findLines(appFiles, /\b(alert|confirm|prompt)\s*\(/));
 
 // 2. No console.log.
-record('No console.log', findLines(appFiles, /console\.log\s*\(/));
+record('No console.log', findLines(sourceFiles, /console\.log\s*\(/));
 
 // 3. tasks.js stays free of the DOM and browser storage.
 //    The wrapper line that checks `typeof window` is allowed.
 record(
   'tasks.js has no DOM, window or localStorage code',
-  findLines(['tasks.js'], /\b(document\.|localStorage|window\.)/)
+  findLines([taskFile], /\b(document\.|localStorage|window\.)/)
 );
 
 // 4. Every function in tasks.js has a JSDoc comment right above it.
 {
-  const lines = read('tasks.js').split('\n');
+  const lines = read(taskFile).split('\n');
   const missing = [];
   lines.forEach((line, i) => {
     const match = line.match(/^\s*function\s+([A-Za-z0-9_]+)\s*\(/);
     if (!match) return;
     let j = i - 1;
     while (j >= 0 && lines[j].trim() === '') j--;
-    if (j < 0 || !lines[j].trim().endsWith('*/')) missing.push(`tasks.js:${i + 1}: ${match[1]}()`);
+    if (j < 0 || !lines[j].trim().endsWith('*/')) missing.push(`${taskFile}:${i + 1}: ${match[1]}()`);
   });
   record('Every function in tasks.js has a JSDoc comment', missing);
 }
 
 // 5. Every exported function is used in at least one test.
 {
-  const apiMatch = read('tasks.js').match(/const\s+api\s*=\s*\{([^}]*)\}/);
+  const apiMatch = read(taskFile).match(/const\s+api\s*=\s*\{([^}]*)\}/);
   const exported = apiMatch
     ? apiMatch[1].split(',').map((s) => s.split(':')[0].trim()).filter(Boolean)
     : [];
   const untested = exported.filter((name) => !new RegExp(`\\b${name}\\b`).test(testSource));
-  record('Every exported function has a test', untested.map((n) => `tasks.js: ${n}()`));
+  record('Every exported function has a test', untested.map((n) => `${taskFile}: ${n}()`));
 }
 
 // Report.

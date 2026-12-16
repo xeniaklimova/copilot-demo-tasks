@@ -1,15 +1,16 @@
 ---
-applyTo: 'app.js, index.html, styles.css'
-description: 'Rules for the user interface: app.js, index.html and styles.css'
+applyTo: 'src/client/**'
+description: 'Rules for the browser user interface in src/client'
 ---
-# User interface (app.js, index.html, styles.css)
+# User interface (src/client/)
 
 ## app.js
-- `app.js` connects the page to the logic in `tasks.js`. Business rules and validation live in `tasks.js`, never here.
-- When a function from `tasks.js` throws an error, catch it and show `error.message` in the `#error` element. Clear `#error` again on the next successful action.
+- `src/client/app.js` connects the page to the logic in `src/shared/tasks.js`. Business rules and validation live in the shared module, never here.
+- When a function from `src/shared/tasks.js` throws an error, catch it and show `error.message` in the `#error` element. Clear `#error` again on the next successful action.
 - Never use `alert()`, `confirm()` or `prompt()`.
 - Build elements with `document.createElement` and set text with `textContent`. Never use `innerHTML` with task titles or any other user input: that would let someone inject HTML.
 - After every change to the task list, call `render()` once.
+- Load and mutate tasks through the API. Disable duplicate actions while saving, preserve keyboard focus after asynchronous rendering, and offer Reload tasks after an unavailable or unconfirmed server response. Don't present failed saves as successful.
 
 ## index.html
 - Every input has a visible label or an `aria-label`.

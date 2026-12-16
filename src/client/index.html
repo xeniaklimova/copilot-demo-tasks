@@ -9,14 +9,16 @@
 <body>
   <main class="card">
     <h1>Team Tasks</h1>
-    <p id="open-count" class="count"></p>
+    <p id="open-count" class="count" aria-live="polite">Loading tasks...</p>
 
     <form id="task-form" autocomplete="off">
-      <input id="task-input" type="text" placeholder="What needs doing?" aria-label="New task">
-      <button type="submit">Add</button>
+      <input id="task-input" type="text" placeholder="What needs doing?" aria-label="New task" disabled>
+      <button type="submit" disabled>Add</button>
     </form>
     <p id="error" class="error" role="alert"></p>
+    <button id="reload-tasks" class="reload-tasks" type="button" hidden>Reload tasks</button>
 
+    <p id="value-status" class="visually-hidden" role="status"></p>
     <ul id="task-list"></ul>
   </main>
 

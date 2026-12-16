@@ -1,5 +1,5 @@
 ---
-applyTo: 'index.html, app.js, styles.css, storage.js'
+applyTo: 'src/client/**'
 description: 'Accessibility guardrails for every change to the Team Tasks user interface'
 ---
 # Accessibility guardrails
