@@ -8,7 +8,13 @@
 </head>
 <body>
   <main class="card">
-    <h1>Team Tasks</h1>
+    <div class="card-header">
+      <h1>Team Tasks</h1>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+        <span class="theme-toggle-label">Dark mode</span>
+      </button>
+    </div>
     <p id="open-count" class="count" aria-live="polite">Loading tasks...</p>
 
     <form id="task-form" autocomplete="off">
@@ -23,6 +29,7 @@
   </main>
 
   <script src="tasks.js"></script>
+  <script src="preferences.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -153,6 +153,7 @@ test('server exposes only public app assets, never database or repository files'
     ['/', 'client/index.html', 'text/html; charset=utf-8'],
     ['/index.html', 'client/index.html', 'text/html; charset=utf-8'],
     ['/styles.css', 'client/styles.css', 'text/css; charset=utf-8'],
+    ['/preferences.js', 'client/preferences.js', 'text/javascript; charset=utf-8'],
     ['/app.js', 'client/app.js', 'text/javascript; charset=utf-8'],
     ['/tasks.js', 'shared/tasks.js', 'text/javascript; charset=utf-8'],
   ];
