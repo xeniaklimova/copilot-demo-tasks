@@ -2,7 +2,7 @@
  * UI wiring for Team Tasks. All task logic lives in tasks.js.
  */
 (function () {
-  const { countOpen } = window.Tasks;
+  const { countOpen, isOverdue } = window.Tasks;
   const valueOptions = [
     { value: '1', label: 'Very low' },
     { value: '2', label: 'Low' },
@@ -18,6 +18,7 @@
 
   const form = document.getElementById('task-form');
   const input = document.getElementById('task-input');
+  const dueDateInput = document.getElementById('task-due-date');
   const listEl = document.getElementById('task-list');
   const countEl = document.getElementById('open-count');
   const errorEl = document.getElementById('error');
@@ -122,8 +123,9 @@
   function render() {
     listEl.replaceChildren();
     tasks.forEach((task) => {
+      const overdue = isOverdue(task);
       const li = document.createElement('li');
-      li.className = task.done ? 'task done' : 'task';
+      li.className = 'task' + (task.done ? ' done' : '') + (overdue ? ' overdue' : '');
       if (task.value !== undefined) li.dataset.value = String(task.value);
 
       const checkbox = document.createElement('input');
@@ -141,9 +143,28 @@
       const content = document.createElement('div');
       content.className = 'task-content';
 
+      const header = document.createElement('div');
+      header.className = 'task-header';
+
       const title = document.createElement('span');
       title.className = 'title';
       title.textContent = task.title;
+      header.append(title);
+
+      if (task.dueDate !== undefined) {
+        const dueDate = document.createElement('time');
+        dueDate.className = 'due-date';
+        dueDate.dateTime = task.dueDate;
+        dueDate.textContent = 'Due ' + task.dueDate;
+        header.append(dueDate);
+
+        if (overdue) {
+          const badge = document.createElement('span');
+          badge.className = 'overdue-badge';
+          badge.textContent = 'Overdue';
+          header.append(badge);
+        }
+      }
 
       const selectedValue = task.value === undefined ? '' : String(task.value);
 
@@ -170,7 +191,7 @@
         });
         choices.appendChild(pill);
       });
-      content.append(title);
+      content.append(header);
 
       const del = document.createElement('button');
       del.type = 'button';
@@ -197,9 +218,12 @@
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const title = input.value;
+    const dueDate = dueDateInput.value;
+    const payload = dueDate ? { title, dueDate } : { title };
     refreshTasks(async () => {
-      await requestTasks('/api/tasks', 'POST', { title });
+      await requestTasks('/api/tasks', 'POST', payload);
       input.value = '';
+      dueDateInput.value = '';
     }, input.id);
   });
 
