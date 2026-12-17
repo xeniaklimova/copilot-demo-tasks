@@ -37,8 +37,8 @@ test('countOpen ignores finished tasks', () => {
   assert.equal(countOpen(list), 1);
 });
 
-for (const value of [1, 2, 3, 4, 5]) {
-  test(`setTaskValue assigns rating ${value} without changing the original tasks`, () => {
+test('setTaskValue assigns valid ratings 1 to 5 without changing the original tasks', () => {
+  for (const value of [1, 2, 3, 4, 5]) {
     const list = [
       { id: 1, title: 'A', done: true },
       { id: 2, title: 'B', done: false },
@@ -50,8 +50,8 @@ for (const value of [1, 2, 3, 4, 5]) {
     assert.deepEqual(list, original);
     assert.notEqual(result, list);
     assert.notEqual(result[0], list[0]);
-  });
-}
+  }
+});
 
 test('setTaskValue replaces a previous rating while preserving other task fields', () => {
   const list = [{ id: 1, title: 'A', done: false, value: 1, dueDate: '2026-12-20' }];
@@ -77,14 +77,14 @@ test('setTaskValue can leave an older task unrated', () => {
   assert.notEqual(result, list);
 });
 
-for (const value of [0, 6, 1.5, '3', null, NaN, Infinity]) {
-  test(`setTaskValue rejects invalid rating ${String(value)}`, () => {
+test('setTaskValue rejects invalid ratings', () => {
+  for (const value of [0, 6, 1.5, '3', null, NaN, Infinity]) {
     assert.throws(
       () => setTaskValue([{ id: 1, title: 'A', done: false }], 1, value),
       /Please choose a task value/
     );
-  });
-}
+  }
+});
 
 test('setTaskValue reports a task that does not exist', () => {
   assert.throws(() => setTaskValue([], 1, 3), /task could not be found/);
@@ -111,14 +111,14 @@ test('updateTask clears a value using the API null representation', () => {
   assert.equal(list[0].value, 2);
 });
 
-for (const changes of [null, [], {}, { title: 'Changed' }, { done: 'yes' }, { value: 6 }]) {
-  test(`updateTask rejects invalid changes ${JSON.stringify(changes)}`, () => {
+test('updateTask rejects invalid changes', () => {
+  for (const changes of [null, [], {}, { title: 'Changed' }, { done: 'yes' }, { value: 6 }]) {
     assert.throws(
       () => updateTask([{ id: 1, title: 'A', done: false }], 1, changes),
       TaskValidationError
     );
-  });
-}
+  }
+});
 
 test('updateTask reports a missing task', () => {
   assert.throws(() => updateTask([], 1, { done: true }), /task could not be found/);

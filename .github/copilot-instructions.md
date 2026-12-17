@@ -34,7 +34,7 @@ Team Tasks is a small to-do app for teams: add tasks, rate their value, tick the
 The repo configures the **Playwright MCP server** (`.mcp.json`, and `.vscode/mcp.json` for older VS Code versions). It lets Copilot open the running app in a real browser and use it like a person: click, type, use the keyboard, take screenshots. To check a change end to end, start the app with `npm start` and test it on http://localhost:8080 with the Playwright tools.
 
 ## Accessibility
-Every UI change must follow `.github/instructions/accessibility.instructions.md` (WCAG 2.2 AA). Before a UI change is done, ask the `accessibility-reviewer` agent to check it.
+Every UI change must follow `.github/instructions/accessibility.instructions.md` (WCAG 2.2 AA). Run the `accessibility-reviewer` agent explicitly when reviewing UI changes before opening a PR.
 
 ## Architecture rules
 - Task logic belongs in `src/shared/tasks.js`. It must never touch the DOM, `window` or `localStorage`, so Node can test it.

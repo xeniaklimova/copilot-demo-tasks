@@ -97,17 +97,17 @@ test('API clears a rating and deletes a task without reseeding', async (context)
   assert.deepEqual(await (await api.request('/api/tasks')).json(), []);
 });
 
-for (const changes of [{ done: 'yes' }, { value: 0 }, { value: 6 }, {}, { title: 'Unexpected' }]) {
-  test(`API rejects invalid task changes ${JSON.stringify(changes)} without changing data`, async (context) => {
-    const api = await serverFixture(context);
-    const before = await (await api.request('/api/tasks')).json();
-    const response = await api.request('/api/tasks/1', jsonRequest('PATCH', changes));
+test('API rejects invalid task changes without changing data', async (context) => {
+  const api = await serverFixture(context);
+  const before = await (await api.request('/api/tasks')).json();
 
+  for (const changes of [{ done: 'yes' }, { value: 0 }, { value: 6 }, {}, { title: 'Unexpected' }]) {
+    const response = await api.request('/api/tasks/1', jsonRequest('PATCH', changes));
     assert.equal(response.status, 400);
     assert.equal(typeof (await response.json()).error, 'string');
-    assert.deepEqual(await (await api.request('/api/tasks')).json(), before);
-  });
-}
+  }
+  assert.deepEqual(await (await api.request('/api/tasks')).json(), before);
+});
 
 test('API rejects non-text task titles', async (context) => {
   const api = await serverFixture(context);
