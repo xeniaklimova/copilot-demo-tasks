@@ -3,6 +3,7 @@
  */
 (function () {
   const { countOpen, isOverdue } = window.Tasks;
+  const { loadTheme, readSavedTheme, saveTheme } = window.Preferences;
   const valueOptions = [
     { value: '1', label: 'Very low' },
     { value: '2', label: 'Low' },
@@ -15,6 +16,8 @@
   let busy = false;
   let loaded = false;
   let needsReload = false;
+  let currentTheme = 'light';
+  let themeNotice = '';
 
   const form = document.getElementById('task-form');
   const input = document.getElementById('task-input');
@@ -24,6 +27,21 @@
   const errorEl = document.getElementById('error');
   const valueStatusEl = document.getElementById('value-status');
   const reloadButton = document.getElementById('reload-tasks');
+  const themeToggle = document.getElementById('theme-toggle');
+  const themeToggleIcon = themeToggle.querySelector('.theme-toggle-icon');
+
+  /**
+   * Apply the chosen theme to the page and keep the toggle's accessible state in sync.
+   * @param {'light'|'dark'} theme
+   * @returns {void}
+   */
+  function applyTheme(theme) {
+    currentTheme = theme;
+    const isDark = theme === 'dark';
+    document.documentElement.dataset.theme = theme;
+    themeToggle.setAttribute('aria-pressed', String(isDark));
+    themeToggleIcon.textContent = isDark ? '☀' : '☾';
+  }
 
   /**
    * Request persisted task data and surface connection or API failures.
@@ -227,6 +245,31 @@
     }, input.id);
   });
 
+  themeToggle.addEventListener('click', () => {
+    const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    applyTheme(nextTheme);
+    const result = saveTheme(nextTheme);
+    if (!result.saved) {
+      themeNotice = result.error;
+      errorEl.textContent = result.error;
+    } else if (themeNotice && errorEl.textContent === themeNotice) {
+      themeNotice = '';
+      errorEl.textContent = '';
+    }
+  });
+
+  if (typeof window.matchMedia === 'function') {
+    const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    if (typeof colorSchemeQuery.addEventListener === 'function') {
+      colorSchemeQuery.addEventListener('change', (event) => {
+        if (readSavedTheme() === null) {
+          applyTheme(event.matches ? 'dark' : 'light');
+        }
+      });
+    }
+  }
+
+  applyTheme(loadTheme());
   reloadButton.addEventListener('click', () => refreshTasks(undefined, input.id));
   refreshTasks();
 })();
