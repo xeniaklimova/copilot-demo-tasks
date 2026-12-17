@@ -34,19 +34,48 @@ h1 { margin: 0 0 4px; font-size: 32px; }
 
 .count { margin: 0 0 24px; color: #656d76; }
 
-form { display: flex; gap: 8px; }
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 8px;
+}
 
-#task-input {
-  flex: 1;
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
-  padding: 12px 14px;
-  font-size: 20px;
-  border: 1px solid #d0d7de;
+}
+
+.field label {
+  font-size: 18px;
+  color: #1f2328;
+}
+
+.field-title {
+  flex: 1 1 240px;
+}
+
+.field-due-date {
+  flex: 0 1 200px;
+}
+
+#task-input,
+#task-due-date {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 18px;
+  border: 1px solid #6e7781;
   border-radius: 8px;
+  background: #fff;
+  color: #1f2328;
 }
 
 button[type="submit"] {
-  padding: 12px 20px;
+  padding: 10px 20px;
   font-size: 20px;
   border: 0;
   border-radius: 8px;
@@ -74,13 +103,46 @@ ul { display: grid; gap: 10px; list-style: none; margin: 16px 0 0; padding: 0; }
 
 .task-content { min-width: 0; }
 
+.task-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
 .task .title {
-  display: block;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .task.done .title { text-decoration: line-through; color: #374151; }
+
+.due-date {
+  font-size: 18px;
+  color: #1f2328;
+  white-space: nowrap;
+}
+
+.task.done .due-date { color: #374151; }
+
+.overdue-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #cf222e;
+  color: #fff;
+  box-shadow: 0 0 0 1px #82071e;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.task.overdue {
+  border-color: #82071e;
+  border-left-width: 5px;
+}
 
 .task[data-value="1"] { background: var(--value-1); }
 .task[data-value="2"] { background: var(--value-2); }
@@ -157,4 +219,5 @@ button:disabled, input:disabled { cursor: wait; }
 @media (max-width: 480px) {
   body { padding: 32px 12px; }
   .card { padding: 20px; }
+  .due-date { white-space: normal; }
 }

@@ -1,7 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  createTask, addTask, toggleTask, removeTask, setTaskValue, updateTask, countOpen, TaskValidationError,
+  createTask, addTask, toggleTask, removeTask, setTaskValue, setTaskDueDate, updateTask,
+  isOverdue, getLocalDateString, countOpen, TaskValidationError,
 } = require('../src/shared/tasks');
 
 test('createTask gives each task its own id', () => {
@@ -122,4 +123,69 @@ test('updateTask rejects invalid changes', () => {
 
 test('updateTask reports a missing task', () => {
   assert.throws(() => updateTask([], 1, { done: true }), /task could not be found/);
+});
+
+test('createTask and addTask accept a valid dueDate and omit it when absent', () => {
+  const withoutDate = createTask('No deadline');
+  assert.equal(Object.hasOwn(withoutDate, 'dueDate'), false);
+
+  const original = [withoutDate];
+  const withDate = addTask(original, 'Ship release', '2026-12-20');
+  const leapDay = createTask('Leap day review', '2024-02-29');
+
+  assert.equal(withDate[1].dueDate, '2026-12-20');
+  assert.equal(leapDay.dueDate, '2024-02-29');
+  assert.equal(original.length, 1);
+});
+
+test('createTask rejects invalid due dates', () => {
+  for (const dueDate of ['', null, 20261220, '2026-2-5', '2026-13-01', '2026-02-29', '2026-04-31', 'not-a-date']) {
+    assert.throws(() => createTask('Check date', dueDate), /valid due date/);
+  }
+});
+
+test('setTaskDueDate sets and clears a due date without changing the original list', () => {
+  const list = [{ id: 1, title: 'A', done: false, value: 2 }];
+  const withDate = setTaskDueDate(list, 1, '2026-12-25');
+  assert.deepEqual(withDate, [{ id: 1, title: 'A', done: false, value: 2, dueDate: '2026-12-25' }]);
+  assert.equal(Object.hasOwn(list[0], 'dueDate'), false);
+
+  const cleared = setTaskDueDate(withDate, 1);
+  assert.deepEqual(cleared, [{ id: 1, title: 'A', done: false, value: 2 }]);
+  assert.equal(withDate[0].dueDate, '2026-12-25');
+});
+
+test('setTaskDueDate rejects invalid dates and missing tasks', () => {
+  assert.throws(() => setTaskDueDate([{ id: 1, title: 'A', done: false }], 1, '2026-02-30'), /valid due date/);
+  assert.throws(() => setTaskDueDate([], 1, '2026-12-20'), /task could not be found/);
+});
+
+test('updateTask sets and clears dueDate using null without mutating the original list', () => {
+  const list = [{ id: 1, title: 'A', done: false }];
+  const updated = updateTask(list, 1, { dueDate: '2026-12-20' });
+  assert.deepEqual(updated, [{ id: 1, title: 'A', done: false, dueDate: '2026-12-20' }]);
+  assert.equal(Object.hasOwn(list[0], 'dueDate'), false);
+
+  const cleared = updateTask(updated, 1, { dueDate: null });
+  assert.deepEqual(cleared, [{ id: 1, title: 'A', done: false }]);
+  assert.equal(updated[0].dueDate, '2026-12-20');
+
+  assert.throws(() => updateTask(list, 1, { dueDate: '2026-02-29' }), TaskValidationError);
+});
+
+test('isOverdue marks unfinished past-due tasks overdue, but not today, future, absent, or completed tasks', () => {
+  const today = '2026-12-17';
+
+  assert.equal(isOverdue({ id: 1, title: 'Past', done: false, dueDate: '2026-12-16' }, today), true);
+  assert.equal(isOverdue({ id: 2, title: 'Today', done: false, dueDate: '2026-12-17' }, today), false);
+  assert.equal(isOverdue({ id: 3, title: 'Future', done: false, dueDate: '2026-12-18' }, today), false);
+  assert.equal(isOverdue({ id: 4, title: 'No date', done: false }, today), false);
+  assert.equal(isOverdue({ id: 5, title: 'Done past', done: true, dueDate: '2026-12-10' }, today), false);
+});
+
+test('getLocalDateString and isOverdue use local calendar dates', () => {
+  const localMidnight = new Date(2026, 11, 17, 0, 5, 0);
+  assert.equal(getLocalDateString(localMidnight), '2026-12-17');
+  assert.equal(isOverdue({ id: 1, title: 'Today', done: false, dueDate: '2026-12-17' }, localMidnight), false);
+  assert.equal(isOverdue({ id: 2, title: 'Yesterday', done: false, dueDate: '2026-12-16' }, localMidnight), true);
 });
