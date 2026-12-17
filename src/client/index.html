@@ -18,7 +18,14 @@
     <p id="open-count" class="count" aria-live="polite">Loading tasks...</p>
 
     <form id="task-form" autocomplete="off">
-      <input id="task-input" type="text" placeholder="What needs doing?" aria-label="New task" disabled>
+      <div class="field field-title">
+        <label for="task-input">New task</label>
+        <input id="task-input" type="text" placeholder="What needs doing?" disabled>
+      </div>
+      <div class="field field-due-date">
+        <label for="task-due-date">Due date (optional)</label>
+        <input id="task-due-date" type="date" disabled>
+      </div>
       <button type="submit" disabled>Add</button>
     </form>
     <p id="error" class="error" role="alert"></p>

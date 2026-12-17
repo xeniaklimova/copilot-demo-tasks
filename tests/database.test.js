@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
 const { openTaskDatabase, TaskNotFoundError } = require('../src/server/database');
 
 /**
@@ -97,5 +98,55 @@ test('database reset explicitly restores the unrated sample tasks', (context) =>
   const tasks = database.list();
   assert.equal(tasks.length, 3);
   assert.deepEqual(tasks.map((item) => item.id), [1, 2, 3]);
-  assert.ok(tasks.every((item) => item.done === false && !Object.hasOwn(item, 'value')));
+  assert.ok(tasks.every((item) => item.done === false && !Object.hasOwn(item, 'value') && !Object.hasOwn(item, 'dueDate')));
+});
+
+test('database persists and clears optional due dates across a restart', (context) => {
+  const fixture = databaseFixture(context);
+  const database = fixture.open();
+  const dated = database.add('Submit report', '2026-12-20');
+  const undated = database.add('Open-ended idea');
+
+  assert.equal(dated.dueDate, '2026-12-20');
+  assert.equal(Object.hasOwn(undated, 'dueDate'), false);
+
+  const reopened = fixture.open();
+  assert.deepEqual(reopened.get(dated.id), dated);
+  assert.deepEqual(reopened.get(undated.id), undated);
+
+  const cleared = reopened.update(dated.id, { dueDate: null });
+  assert.equal(Object.hasOwn(cleared, 'dueDate'), false);
+  assert.deepEqual(fixture.open().get(dated.id), cleared);
+});
+
+test('database migrates an existing schema without resetting existing tasks', (context) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'team-tasks-migrate-'));
+  const filename = path.join(directory, 'tasks.sqlite');
+  let migrated;
+  context.after(() => {
+    if (migrated) migrated.close();
+    fs.rmSync(directory, { recursive: true, force: true });
+  });
+
+  const legacy = new DatabaseSync(filename);
+  legacy.exec(`
+    CREATE TABLE tasks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      done INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1)),
+      value INTEGER CHECK (value BETWEEN 1 AND 5)
+    );
+    INSERT INTO tasks (title, done, value) VALUES ('Legacy completed task', 1, 4);
+    INSERT INTO tasks (title, done, value) VALUES ('Legacy open task', 0, NULL);
+  `);
+  legacy.close();
+
+  migrated = openTaskDatabase(filename);
+  assert.deepEqual(migrated.list(), [
+    { id: 1, title: 'Legacy completed task', done: true, value: 4 },
+    { id: 2, title: 'Legacy open task', done: false },
+  ]);
+
+  const updated = migrated.update(2, { dueDate: '2026-12-31' });
+  assert.deepEqual(updated, { id: 2, title: 'Legacy open task', done: false, dueDate: '2026-12-31' });
 });

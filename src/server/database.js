@@ -12,13 +12,14 @@ const sampleTitles = [
 ];
 
 /**
- * Convert a database row to a task, omitting an unset optional rating.
+ * Convert a database row to a task, omitting unset optional fields.
  * @param {object} row
  * @returns {object}
  */
 function toTask(row) {
   const task = { id: row.id, title: row.title, done: Boolean(row.done) };
   if (row.value !== null) task.value = row.value;
+  if (row.due_date !== null) task.dueDate = row.due_date;
   return task;
 }
 
@@ -41,12 +42,18 @@ function openTaskDatabase(filename) {
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           title TEXT NOT NULL,
           done INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1)),
-          value INTEGER CHECK (value BETWEEN 1 AND 5)
+          value INTEGER CHECK (value BETWEEN 1 AND 5),
+          due_date TEXT
         )
       `);
       if (!exists) {
         const seed = database.prepare('INSERT INTO tasks (title) VALUES (?)');
         sampleTitles.forEach((title) => seed.run(title));
+      } else {
+        const columns = database.prepare("PRAGMA table_info('tasks')").all();
+        if (!columns.some((column) => column.name === 'due_date')) {
+          database.exec('ALTER TABLE tasks ADD COLUMN due_date TEXT');
+        }
       }
       database.exec('COMMIT');
     } catch (error) {
@@ -58,10 +65,10 @@ function openTaskDatabase(filename) {
     throw error;
   }
 
-  const selectAll = database.prepare('SELECT id, title, done, value FROM tasks ORDER BY id');
-  const selectOne = database.prepare('SELECT id, title, done, value FROM tasks WHERE id = ?');
-  const insert = database.prepare('INSERT INTO tasks (title) VALUES (?)');
-  const update = database.prepare('UPDATE tasks SET done = ?, value = ? WHERE id = ?');
+  const selectAll = database.prepare('SELECT id, title, done, value, due_date FROM tasks ORDER BY id');
+  const selectOne = database.prepare('SELECT id, title, done, value, due_date FROM tasks WHERE id = ?');
+  const insert = database.prepare('INSERT INTO tasks (title, due_date) VALUES (?, ?)');
+  const update = database.prepare('UPDATE tasks SET done = ?, value = ?, due_date = ? WHERE id = ?');
   const remove = database.prepare('DELETE FROM tasks WHERE id = ?');
 
   /**
@@ -84,13 +91,14 @@ function openTaskDatabase(filename) {
   }
 
   /**
-   * Save a validated task title using a database-assigned ID.
+   * Save a validated task title and optional due date using a database-assigned ID.
    * @param {string} title
+   * @param {string} [dueDate]
    * @returns {object}
    */
-  function addTask(title) {
-    const task = Tasks.createTask(title);
-    const result = insert.run(task.title);
+  function addTask(title, dueDate) {
+    const task = Tasks.createTask(title, dueDate);
+    const result = insert.run(task.title, task.dueDate ?? null);
     return getTask(Number(result.lastInsertRowid));
   }
 
@@ -105,7 +113,7 @@ function openTaskDatabase(filename) {
     try {
       const current = getTask(id);
       const task = Tasks.updateTask([current], id, changes)[0];
-      update.run(Number(task.done), task.value ?? null, id);
+      update.run(Number(task.done), task.value ?? null, task.dueDate ?? null, id);
       database.exec('COMMIT');
       return task;
     } catch (error) {
@@ -133,7 +141,7 @@ function openTaskDatabase(filename) {
     database.exec('BEGIN IMMEDIATE');
     try {
       database.exec("DELETE FROM tasks; DELETE FROM sqlite_sequence WHERE name = 'tasks';");
-      sampleTitles.forEach((title) => insert.run(title));
+      sampleTitles.forEach((title) => insert.run(title, null));
       database.exec('COMMIT');
     } catch (error) {
       database.exec('ROLLBACK');

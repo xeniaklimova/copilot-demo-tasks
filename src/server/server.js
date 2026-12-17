@@ -92,10 +92,10 @@ function createTaskServer({ databasePath, logError = console.error }) {
       if (request.method === 'POST') {
         const body = await readJson(request);
         if (!body || typeof body !== 'object' || Array.isArray(body)
-            || Object.keys(body).some((key) => key !== 'title')) {
-          throw new HttpError(400, 'Please send only a task title.');
+            || Object.keys(body).some((key) => key !== 'title' && key !== 'dueDate')) {
+          throw new HttpError(400, 'Please send only a task title and optional due date.');
         }
-        sendJson(response, 201, database.add(body.title));
+        sendJson(response, 201, database.add(body.title, body.dueDate));
         return;
       }
       response.setHeader('Allow', 'GET, POST');

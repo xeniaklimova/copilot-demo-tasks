@@ -8,25 +8,67 @@
   class TaskValidationError extends Error {}
 
   /**
+   * Format a Date object as a local calendar date string (YYYY-MM-DD).
+   * @param {Date} [date]
+   * @returns {string}
+   */
+  function getLocalDateString(date = new Date()) {
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+      throw new TaskValidationError('Please enter a valid due date (YYYY-MM-DD).');
+    }
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  /**
+   * Validate a calendar date string in YYYY-MM-DD format.
+   * @param {string} dueDate
+   * @returns {string}
+   */
+  function validateDueDate(dueDate) {
+    if (typeof dueDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+      throw new TaskValidationError('Please enter a valid due date (YYYY-MM-DD).');
+    }
+    const [year, month, day] = dueDate.split('-').map(Number);
+    const parsed = new Date(Date.UTC(year, month - 1, day));
+    if (
+      parsed.getUTCFullYear() !== year
+      || parsed.getUTCMonth() !== month - 1
+      || parsed.getUTCDate() !== day
+    ) {
+      throw new TaskValidationError('Please enter a valid due date (YYYY-MM-DD).');
+    }
+    return dueDate;
+  }
+
+  /**
    * Create a new task object.
    * @param {string} title - What needs doing.
-   * @returns {{id: number, title: string, done: boolean, value?: number}}
+   * @param {string} [dueDate] - Optional due date in YYYY-MM-DD format.
+   * @returns {{id: number, title: string, done: boolean, value?: number, dueDate?: string}}
    */
-  function createTask(title) {
+  function createTask(title, dueDate) {
     if (typeof title !== 'string') {
       throw new TaskValidationError('Please give the task a title.');
     }
-    return { id: nextId++, title: title, done: false };
+    const task = { id: nextId++, title: title, done: false };
+    if (dueDate !== undefined) {
+      task.dueDate = validateDueDate(dueDate);
+    }
+    return task;
   }
 
   /**
    * Return a new list with the task added at the end.
    * @param {Array} list
    * @param {string} title
+   * @param {string} [dueDate]
    * @returns {Array}
    */
-  function addTask(list, title) {
-    return [...list, createTask(title)];
+  function addTask(list, title, dueDate) {
+    return [...list, createTask(title, dueDate)];
   }
 
   /**
@@ -77,17 +119,44 @@
   }
 
   /**
-   * Apply completion or value changes without changing the original list.
+   * Set a task's due date, or clear it when no due date is supplied.
    * @param {Array} list
    * @param {number} id
-   * @param {{done?: boolean, value?: number|null}} changes
+   * @param {string} [dueDate] - A calendar date in YYYY-MM-DD format.
+   * @returns {Array}
+   */
+  function setTaskDueDate(list, id, dueDate) {
+    if (dueDate !== undefined) {
+      validateDueDate(dueDate);
+    }
+    if (!list.some((task) => task.id === id)) {
+      throw new TaskValidationError('That task could not be found.');
+    }
+
+    return list.map((task) => {
+      if (task.id !== id) return task;
+      const updated = { ...task };
+      if (dueDate === undefined) {
+        delete updated.dueDate;
+      } else {
+        updated.dueDate = dueDate;
+      }
+      return updated;
+    });
+  }
+
+  /**
+   * Apply completion, value, or due date changes without changing the original list.
+   * @param {Array} list
+   * @param {number} id
+   * @param {{done?: boolean, value?: number|null, dueDate?: string|null}} changes
    * @returns {Array}
    */
   function updateTask(list, id, changes) {
     if (!changes || typeof changes !== 'object' || Array.isArray(changes)
         || Object.keys(changes).length === 0
-        || Object.keys(changes).some((key) => key !== 'done' && key !== 'value')) {
-      throw new TaskValidationError('Please update the task completion or value.');
+        || Object.keys(changes).some((key) => key !== 'done' && key !== 'value' && key !== 'dueDate')) {
+      throw new TaskValidationError('Please update the task completion, value or due date.');
     }
     if (Object.hasOwn(changes, 'done') && typeof changes.done !== 'boolean') {
       throw new TaskValidationError('Please mark the task as done or not done.');
@@ -100,10 +169,32 @@
     if (Object.hasOwn(changes, 'value')) {
       updated = setTaskValue(updated, id, changes.value === null ? undefined : changes.value);
     }
+    if (Object.hasOwn(changes, 'dueDate')) {
+      updated = setTaskDueDate(updated, id, changes.dueDate === null ? undefined : changes.dueDate);
+    }
     if (Object.hasOwn(changes, 'done')) {
       updated = updated.map((task) => task.id === id ? { ...task, done: changes.done } : task);
     }
     return updated;
+  }
+
+  /**
+   * Determine whether an unfinished task is past its local calendar due date.
+   * @param {{done: boolean, dueDate?: string}} task
+   * @param {string|Date} [today] - Local calendar date (YYYY-MM-DD or Date). Defaults to today.
+   * @returns {boolean}
+   */
+  function isOverdue(task, today) {
+    if (!task || task.done || task.dueDate === undefined) {
+      return false;
+    }
+    const dueDate = validateDueDate(task.dueDate);
+    const todayDate = today === undefined
+      ? getLocalDateString(new Date())
+      : today instanceof Date
+        ? getLocalDateString(today)
+        : validateDueDate(today);
+    return dueDate < todayDate;
   }
 
   /**
@@ -115,7 +206,19 @@
     return list.filter((t) => !t.done).length;
   }
 
-  const api = { createTask, addTask, toggleTask, removeTask, setTaskValue, updateTask, countOpen, TaskValidationError };
+  const api = {
+    createTask,
+    addTask,
+    toggleTask,
+    removeTask,
+    setTaskValue,
+    setTaskDueDate,
+    updateTask,
+    isOverdue,
+    getLocalDateString,
+    countOpen,
+    TaskValidationError,
+  };
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;

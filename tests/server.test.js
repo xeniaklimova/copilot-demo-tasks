@@ -178,3 +178,34 @@ test('API reports unsupported methods with an Allow header', async (context) => 
   assert.equal(response.status, 405);
   assert.equal(response.headers.get('allow'), 'GET, POST');
 });
+
+test('API persists optional dueDate through creation, updates, clearing, and restart', async (context) => {
+  const api = await serverFixture(context);
+  const created = await api.request('/api/tasks', jsonRequest('POST', { title: 'Prepare demo', dueDate: '2026-12-20' }));
+  assert.equal(created.status, 201);
+  const task = await created.json();
+  assert.deepEqual(task, { id: 4, title: 'Prepare demo', done: false, dueDate: '2026-12-20' });
+
+  await api.restart();
+  const afterRestart = await (await api.request('/api/tasks')).json();
+  assert.deepEqual(afterRestart.find((item) => item.id === 4), task);
+
+  const cleared = await api.request('/api/tasks/4', jsonRequest('PATCH', { dueDate: null }));
+  assert.equal(cleared.status, 200);
+  assert.equal(Object.hasOwn(await cleared.json(), 'dueDate'), false);
+});
+
+test('API rejects invalid dueDate values on POST and PATCH without changing data', async (context) => {
+  const api = await serverFixture(context);
+  const before = await (await api.request('/api/tasks')).json();
+
+  for (const dueDate of ['', null, '2026-02-29', 'not-a-date']) {
+    const postRes = await api.request('/api/tasks', jsonRequest('POST', { title: 'Bad date', dueDate }));
+    assert.equal(postRes.status, 400);
+    assert.match((await postRes.json()).error, /valid due date/);
+  }
+  const patchRes = await api.request('/api/tasks/1', jsonRequest('PATCH', { dueDate: '2026-13-01' }));
+  assert.equal(patchRes.status, 400);
+  assert.match((await patchRes.json()).error, /valid due date/);
+  assert.deepEqual(await (await api.request('/api/tasks')).json(), before);
+});
